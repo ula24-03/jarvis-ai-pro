@@ -1,0 +1,64 @@
+# JARVIS AI PRO
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB) ![Platform](https://img.shields.io/badge/Platform-Termux%20%7C%20Linux-17212B) ![License](https://img.shields.io/badge/License-MIT-25634A)
+
+A local-first, text-only AI assistant for Android (Termux) and Linux. It combines a llama.cpp-compatible inference server with a lightweight, responsive web interface, SQLite memory and a deterministic command layer. No cloud API key is required.
+
+**Release 3.0.0** · [O‘zbekcha qo‘llanma](docs/README.uz.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
+
+## Features
+
+- Stream model responses into a mobile-friendly browser interface.
+- Answer supported greetings, time/date queries and arithmetic locally, without inference.
+- Open allowlisted Google, YouTube and Maps links after user interaction.
+- Store conversation history, personal notes and optional exact-question cache in SQLite.
+- Display device memory, CPU core count, disk space and available battery information.
+- Measure response latency and show generation throughput when supplied by the inference server.
+- Reuse an existing inference server or start a local GGUF model on demand.
+
+## Quick start
+
+Requirements: Python 3.10+, a compatible `llama-server` executable, and a compatible GGUF chat model. No third-party Python packages are needed. On Termux, install Python and Git if necessary (`pkg install python git`). Install `llama-cpp` from your package repository if available, or follow the [official llama.cpp instructions](https://github.com/ggml-org/llama.cpp).
+
+From the repository root, with your own model already available:
+
+```sh
+python main.py --start --model /path/to/model.gguf --threads 4
+```
+
+Open **http://127.0.0.1:8090** in your browser. If llama.cpp is already running on port 8080, `python main.py` is sufficient. To stop the interface, press Ctrl+C. It stops only an inference process it started itself.
+
+You can use a Qwen2.5-1.5B-Instruct GGUF model, for example from the [official Qwen model repository](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). Model weights are not bundled; check the model's separate license before redistribution.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[Browser UI :8090] --> API[Python HTTP API]
+    API --> Router[Local command router]
+    Router --> Local[Calculator / commands / cache]
+    Router --> AI[llama.cpp :8080]
+    AI --> Model[GGUF model]
+    API --> DB[(SQLite memory)]
+```
+
+## Run tests
+
+```sh
+python -m unittest discover -v
+python -m compileall -q jarvis main.py
+```
+
+Optional frontend syntax check: `node --check jarvis/static/app.js`. CI runs these checks on GitHub Actions. Tests use temporary databases and mocked inference responses; no model download is required.
+
+## Privacy and limitations
+
+Both services are designed to listen on loopback only. Do not expose the ports publicly. There is no account system, encryption at rest or multi-user isolation. Local applications with access to the service may access its data. SQLite history and model files are excluded from Git. The model may misunderstand Uzbek or produce incorrect information. Millisecond responses apply only to lightweight local operations, not arbitrary fresh model generation. Inference speed depends on hardware, context and model settings. External links require internet and user interaction. Battery information is optional and depends on Termux:API availability. Voice features are intentionally not included.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. For security issues, see [SECURITY.md](SECURITY.md).
+
+## License
+
+Project source: MIT. Third-party software and models retain their own licenses. JARVIS AI PRO is an independent community project, not affiliated with Marvel, Qwen or OpenAI.

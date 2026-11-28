@@ -1,0 +1,34 @@
+# JARVIS AI PRO — o‘zbekcha qo‘llanma
+
+Android telefonida Termux orqali ishlaydigan mahalliy, matnli sun’iy intellekt yordamchisi. Qwen modeli, llama.cpp, SQLite va Python standart kutubxonasidan foydalanadi.
+
+## Avvalgi JARVIS loyihasidan o‘tish
+
+Yangi repozitoriy eski loyiha bilan yonma-yon turadi. Qwen modelini qayta yuklash yoki ko‘chirish shart emas. Eski JARVIS interfeysini Ctrl+C orqali to‘xtating.
+
+```bash
+cd ~/projects/jarvis-ai-pro-public
+python main.py --start --model "$HOME/projects/jarvis-ai-pro/models/qwen.gguf" --threads 4
+```
+
+Brauzer: http://127.0.0.1:8090. Agar 8080-portda AI server ishlayotgan bo‘lsa, u qayta ishlatiladi. Yangi SQLite xotirasi repozitoriydagi `memory/` papkasida yaratiladi. Eski tarix alohida qoladi. Istasangiz, eski tarixni ishlatish uchun:
+
+```bash
+JARVIS_DB="$HOME/projects/jarvis-ai-pro/memory/jarvis.sqlite3" python main.py --start --model "$HOME/projects/jarvis-ai-pro/models/qwen.gguf"
+```
+
+Eski va yangi interfeyslarni bir vaqtda bir portda ishlatmang. Eski xotiradan foydalanishdan oldin zaxira nusxa oling.
+
+## Rejimlar
+
+Standart — qisqa kontekstli bitta AI so‘rovi. Batafsil — uzunroq javob. AI buyruq — ayrim sayt ochish niyatlarini tahlil qiladi; faqat tasdiqlangan havolalar ko‘rsatiladi. Kesh — oldingi aynan bir xil savol javobini qaytarishi mumkin; eskirgan bo‘lishi mumkin. Oddiy salomlashish va arifmetika modelni kutmaydi.
+
+## Diagnostika
+
+```bash
+curl --max-time 10 http://127.0.0.1:8080/health
+curl --max-time 10 http://127.0.0.1:8090/api/health
+python -m unittest discover -v
+```
+
+Server yangi modelni ishga tushirgan bo‘lsa, `logs/llama.log` faylini tekshiring. CPU tezligi telefon harorati va yuklanishiga bog‘liq. 4 va 6 oqimni alohida sinab taqqoslash mumkin. Barcha savollarga millisekundda javob yoki ChatGPT darajasidagi sifat kafolatlanmaydi.
