@@ -18,3 +18,7 @@
 Chat request: `{"message":"Salom","mode":"fast"}`. Supported modes: `fast`, `detail`, `command`, `cache`. Stream emits text fragments followed by a completion object containing `done`, `source`, `first_ms`, `elapsed_ms` and optional token throughput. Errors after stream initiation are encoded as an error object.
 
 Security boundaries: fixed static asset routes, host/origin checks, bounded JSON and arithmetic inputs, allowlisted navigation, no arbitrary shell command execution, loopback bind. This is a single-user prototype, not a hardened public server. Cache entries are exact-question matches and exclude personalization context.
+
+## v4 optional features
+
+`jarvis/features.py` handles bounded document extraction, explicit Wikipedia HTTPS lookup and operator-configured remote streaming. Cloud receives a single explicitly approved prompt; document and cloud responses are not persisted. No model-generated code or shell commands are executed.

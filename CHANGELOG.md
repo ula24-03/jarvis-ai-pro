@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.0 — Hybrid Workspace
+
+- Added document extraction and local excerpt analysis, coding mode, Wikipedia lookup and optional cloud streaming.
+- Added local model listing and startup selection; improved responsive layout.
+- Added privacy-focused tests and guarded release script.
+
 ## 3.0.0
 
 - Reorganized v2.8 into a public repository with separate server and frontend assets.

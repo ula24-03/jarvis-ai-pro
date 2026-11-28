@@ -32,3 +32,12 @@ python -m unittest discover -v
 ```
 
 Server yangi modelni ishga tushirgan bo‘lsa, `logs/llama.log` faylini tekshiring. CPU tezligi telefon harorati va yuklanishiga bog‘liq. 4 va 6 oqimni alohida sinab taqqoslash mumkin. Barcha savollarga millisekundda javob yoki ChatGPT darajasidagi sifat kafolatlanmaydi.
+
+
+## v4.0 — yangi imkoniyatlar
+
+Hujjat bo‘limi PDF (poppler kerak) va UTF-8 matn/kod fayllarini o‘qiydi. Chegara: 3 MiB, PDF dastlabki 12 sahifa; OCR yo‘q. Tanlangan 1800 belgilik parcha mahalliy AI bilan tahlil qilinadi. Dasturlash rejimi kodni tushuntiradi, uni bajarmaydi. Qidiruv bo‘limi Wikipedia manbalarini ko‘rsatadi (internet talab etiladi).
+
+GGUF modelni `--model` bilan ishga tushirishda tanlang. Avvalgi AI server ishlayotgan bo‘lsa, dastur uni qayta ishlatadi; model almashtirishdan avval o‘sha serverni to‘xtating. Cloud ixtiyoriy, HTTPS provayder sozlamalari va alohida rozilik talab etiladi; kalit repozitoriyga kiritilmaydi. Mahalliy rejim bepul va kalitsiz qoladi.
+
+Nashr qilish: mavjud GitHub klonining main branchida ZIPni oching, `bash scripts/publish.sh /path/to/release.zip` buyrug‘ini bajaring. Skript testlarni ishga tushiradi va faqat reliz fayllarini stage qiladi; force-push yo‘q.

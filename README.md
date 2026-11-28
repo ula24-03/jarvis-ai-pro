@@ -2,9 +2,9 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB) ![Platform](https://img.shields.io/badge/Platform-Termux%20%7C%20Linux-17212B) ![License](https://img.shields.io/badge/License-MIT-25634A)
 
-A local-first, text-only AI assistant for Android (Termux) and Linux. It combines a llama.cpp-compatible inference server with a lightweight, responsive web interface, SQLite memory and a deterministic command layer. No cloud API key is required.
+A local-first, text-only AI assistant for Android (Termux) and Linux. It combines a llama.cpp-compatible inference server with a lightweight, responsive web interface, SQLite memory and a deterministic command layer. No cloud API key is required for local use. Optional remote inference is opt-in.
 
-**Release 3.0.0** · [O‘zbekcha qo‘llanma](docs/README.uz.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
+**Release 4.0.0** · [O‘zbekcha qo‘llanma](docs/README.uz.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -30,6 +30,16 @@ Open **http://127.0.0.1:8090** in your browser. If llama.cpp is already running 
 
 You can use a Qwen2.5-1.5B-Instruct GGUF model, for example from the [official Qwen model repository](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). Model weights are not bundled; check the model's separate license before redistribution.
 
+## Hybrid workspace (v4)
+
+- **Code mode:** local AI explanations and code review; generated code is never executed.
+- **Document lab:** PDF text extraction using `pdftotext` (`pkg install poppler` on Termux); UTF-8 text and source files are supported without extra dependencies. Limit: 3 MiB, first 12 PDF pages, 12,000 extracted characters. Choose/edit an excerpt of up to 1,800 characters for local AI analysis. No OCR; no document persistence on disk beyond a temporary PDF file.
+- **Web lookup:** explicit Uzbek or English Wikipedia search, with source links. Internet required. Not a general web crawler; only the typed query is sent.
+- **Local model selection:** choose any compatible GGUF at startup using `--model /path/model.gguf`; `--list-models` lists files in this repository's models directory. If a local server is already running, JARVIS reuses it; stop that server before switching models. No simultaneous local models.
+- **Optional cloud:** configure `JARVIS_CLOUD_URL` (full HTTPS OpenAI-compatible chat completions URL), `JARVIS_CLOUD_MODEL` and `JARVIS_CLOUD_KEY` in your shell environment. Cloud mode is disabled by default and asks for consent for each request. Only the current prompt is sent, not history or notes. Provider availability, age eligibility, terms and costs apply. No key is included. Cloud and document responses are not saved in SQLite.
+
+To set a key without putting it in your shell history: `read -rs JARVIS_CLOUD_KEY; export JARVIS_CLOUD_KEY`. Do not commit credentials. The app never automatically falls back to cloud.
+
 ## Architecture
 
 ```mermaid
@@ -53,7 +63,7 @@ Optional frontend syntax check: `node --check jarvis/static/app.js`. CI runs the
 
 ## Privacy and limitations
 
-Both services are designed to listen on loopback only. Do not expose the ports publicly. There is no account system, encryption at rest or multi-user isolation. Local applications with access to the service may access its data. SQLite history and model files are excluded from Git. The model may misunderstand Uzbek or produce incorrect information. Millisecond responses apply only to lightweight local operations, not arbitrary fresh model generation. Inference speed depends on hardware, context and model settings. External links require internet and user interaction. Battery information is optional and depends on Termux:API availability. Voice features are intentionally not included.
+Both services are designed to listen on loopback only. Do not expose the ports publicly. There is no account system, encryption at rest or multi-user isolation. Local applications with access to the service may access its data. SQLite history and model files are excluded from Git. The model may misunderstand Uzbek or produce incorrect information. Millisecond responses apply only to lightweight local operations, not arbitrary fresh model generation. Inference speed depends on hardware, context and model settings. External links require internet and user interaction. Battery information is optional and depends on Termux:API availability. Voice features are intentionally not included. External Wikipedia and cloud requests only occur in their explicit modes. Cloud provider privacy policies apply.
 
 ## Contributing
 
