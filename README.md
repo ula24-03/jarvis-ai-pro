@@ -1,10 +1,12 @@
 # JARVIS AI PRO
 
+<img src="jarvis/static/logo.svg" width="96" alt="JARVIS AI PRO logo">
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB) ![Platform](https://img.shields.io/badge/Platform-Termux%20%7C%20Linux-17212B) ![License](https://img.shields.io/badge/License-MIT-25634A)
 
 A local-first, text-only AI assistant for Android (Termux) and Linux. It combines a llama.cpp-compatible inference server with a lightweight, responsive web interface, SQLite memory and a deterministic command layer. No cloud API key is required for local use. Optional remote inference is opt-in.
 
-**Release 4.0.0** · [O‘zbekcha qo‘llanma](docs/README.uz.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
+**Release 5.0.0** · [Project website source](site/) · [O‘zbekcha qo‘llanma](docs/README.uz.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -40,6 +42,15 @@ You can use a Qwen2.5-1.5B-Instruct GGUF model, for example from the [official Q
 
 To set a key without putting it in your shell history: `read -rs JARVIS_CLOUD_KEY; export JARVIS_CLOUD_KEY`. Do not commit credentials. The app never automatically falls back to cloud.
 
+## Professional workspace (v5)
+
+- Refined chat layout, accessible mobile navigation, and original SVG branding.
+- Code editor with lightweight keyword/string/number highlighting, text export, and opt-in local AI code review of the first 850 characters. Highlighting is heuristic; it is not a full language parser. No code is executed.
+- Model inventory (names and sizes in `models/`) with startup selection. An existing external llama.cpp server is reused and may need to be stopped before changing models. The model path is not exposed by the inventory endpoint.
+- Synthetic benchmark measures first text latency, total elapsed time, and server-reported generation throughput where available. It does not read or save personal history. It is not a claim about performance on arbitrary questions.
+- Static project website and scripted demo in `site/`. This site never connects to the local AI or private data. The preview is illustrative, not a device screenshot. [GitHub Pages deployment instructions](docs/deployment.md).
+- Linux Docker image for the Python workspace; use a separately running local llama.cpp server and host networking. Docker is not required for Android. See [deployment instructions](docs/deployment.md).
+
 ## Architecture
 
 ```mermaid
@@ -64,6 +75,10 @@ Optional frontend syntax check: `node --check jarvis/static/app.js`. CI runs the
 ## Privacy and limitations
 
 Both services are designed to listen on loopback only. Do not expose the ports publicly. There is no account system, encryption at rest or multi-user isolation. Local applications with access to the service may access its data. SQLite history and model files are excluded from Git. The model may misunderstand Uzbek or produce incorrect information. Millisecond responses apply only to lightweight local operations, not arbitrary fresh model generation. Inference speed depends on hardware, context and model settings. External links require internet and user interaction. Battery information is optional and depends on Termux:API availability. Voice features are intentionally not included. External Wikipedia and cloud requests only occur in their explicit modes. Cloud provider privacy policies apply.
+
+## Portfolio integration
+
+Project card text: **JARVIS AI PRO — local-first AI workspace for Termux and Linux.** Link to the [repository](https://github.com/ula24-03/jarvis-ai-pro) and the [releases](https://github.com/ula24-03/jarvis-ai-pro/releases). After Pages deployment succeeds, add the live project website URL to your portfolio. A separate personal portfolio is not automatically modified.
 
 ## Contributing
 

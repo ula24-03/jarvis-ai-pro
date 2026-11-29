@@ -75,4 +75,17 @@ class Tests(unittest.TestCase):
         mock=BytesIO(b'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\ndata: [DONE]\n')
         with patch.object(j.urllib.request,'urlopen',return_value=mock):
             self.assertEqual(list(j.stream('test')),['Hello'])
+    def test_v5_assets(self):
+        for path,needle in [('/static/logo.svg',b'<svg'),('/static/workspace.js',b'highlightCode'),('/',b'id="benchRun"')]:
+            self.assertIn(needle,self.get(path)[0])
+    def test_benchmark_endpoint(self):
+        with patch.object(j,'ready',return_value=True),patch.object(j,'benchmark',return_value={'first_ms':5,'elapsed_ms':10}):
+            self.assertEqual(self.post('',path='/api/benchmark')[0]['first_ms'],5)
+    def test_benchmark_offline(self):
+        from urllib.error import HTTPError
+        with patch.object(j,'ready',return_value=False):
+            with self.assertRaises(HTTPError) as e:self.post('',path='/api/benchmark')
+            self.assertEqual(e.exception.code,503)
+    def test_model_endpoint(self):
+        result=json.loads(self.get('/api/models')[0]);self.assertTrue(result['switch_at_startup']);self.assertIn('available',result)
 if __name__=='__main__':unittest.main()

@@ -7,7 +7,7 @@ Android telefonida Termux orqali ishlaydigan mahalliy, matnli sun’iy intellekt
 Yangi repozitoriy eski loyiha bilan yonma-yon turadi. Qwen modelini qayta yuklash yoki ko‘chirish shart emas. Eski JARVIS interfeysini Ctrl+C orqali to‘xtating.
 
 ```bash
-cd ~/projects/jarvis-ai-pro-public
+cd ~/projects/jarvis-ai-pro-public/jarvis-ai-pro
 python main.py --start --model "$HOME/projects/jarvis-ai-pro/models/qwen.gguf" --threads 4
 ```
 
@@ -41,3 +41,11 @@ Hujjat bo‘limi PDF (poppler kerak) va UTF-8 matn/kod fayllarini o‘qiydi. Che
 GGUF modelni `--model` bilan ishga tushirishda tanlang. Avvalgi AI server ishlayotgan bo‘lsa, dastur uni qayta ishlatadi; model almashtirishdan avval o‘sha serverni to‘xtating. Cloud ixtiyoriy, HTTPS provayder sozlamalari va alohida rozilik talab etiladi; kalit repozitoriyga kiritilmaydi. Mahalliy rejim bepul va kalitsiz qoladi.
 
 Nashr qilish: mavjud GitHub klonining main branchida ZIPni oching, `bash scripts/publish.sh /path/to/release.zip` buyrug‘ini bajaring. Skript testlarni ishga tushiradi va faqat reliz fayllarini stage qiladi; force-push yo‘q.
+
+## v5.0 — Professional Workspace
+
+Kod bo‘limida kod yozish, rangli sintaksisni ko‘rish, nusxalash va faylga saqlash mumkin. AI bilan tekshirish uchun dastlabki 850 belgi suhbatga o‘tadi; yuborish tugmasini o‘zingiz bosasiz. Kod bajarilmaydi.
+
+Modellar bo‘limi models/ ichidagi GGUF fayllarning nomi va hajmini ko‘rsatadi. Model startup vaqtida tanlanadi. Benchmark bo‘limi shaxsiy suhbatlardan foydalanmasdan 64 tokengacha test o‘tkazadi. Birinchi matn va umumiy vaqt o‘lchanadi, token/s faqat AI serveri berganida ko‘rsatiladi.
+
+GitHub Pages — statik loyiha sayti, haqiqiy AI emas. Docker Linux uchun ixtiyoriy. [Joylash qo‘llanmasi](deployment.md).

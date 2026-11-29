@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""JARVIS AI PRO v4.0 — local-first Termux assistant, stdlib only."""
+"""JARVIS AI PRO v5.0 — local-first Termux assistant, stdlib only."""
 import re
 import argparse, ast, contextlib, json, math, operator, os, shutil, sqlite3, subprocess, sys, time, threading, urllib.request, urllib.error
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent / "static"
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 from . import features
 MODEL_NAME = "External local server"
 DB = Path(os.environ.get('JARVIS_DB', str(ROOT/'memory'/'jarvis.sqlite3'))).expanduser().resolve()
@@ -134,6 +134,38 @@ def stream(p, mode='fast', metrics=None):
                 t=choices[0].get('delta',{}).get('content')
                 if isinstance(t,str) and t: yield t
     raise ValueError('AI oqimi yakunlanmadi')
+def model_inventory():
+    items=[]
+    for p in sorted((ROOT/'models').glob('*.gguf')):
+        if p.is_file() and not p.is_symlink():
+            items.append({'name':p.name,'size_mib':round(p.stat().st_size/2**20,1)})
+    return {'active':MODEL_NAME,'available':items,'switch_at_startup':True}
+
+def benchmark():
+    # Fixed synthetic prompt; no user history, notes, cache or cloud calls.
+    started=time.monotonic(); first=None; count=0; metrics={}
+    request=urllib.request.Request(AI+'/v1/chat/completions',data=json.dumps({'messages':[{'role':'user','content':'Count from one to twenty in English, separated by commas.'}],'max_tokens':64,'temperature':0,'stream':True,'cache_prompt':False}).encode(),headers={'Content-Type':'application/json'})
+    complete=False
+    with urllib.request.urlopen(request,timeout=90) as res:
+        for line in res:
+            if not line.startswith(b'data:'): continue
+            raw=line[5:].strip()
+            if raw==b'[DONE]': complete=True; break
+            obj=json.loads(raw)
+            if obj.get('error'): raise ValueError('Benchmark inference failed')
+            timing=obj.get('timings') or {}
+            for key in ('predicted_per_second','predicted_n','prompt_per_second'):
+                val=timing.get(key)
+                if type(val) in (int,float) and math.isfinite(val) and val>=0: metrics[key]=val
+            choices=obj.get('choices') or []
+            if choices:
+                text=choices[0].get('delta',{}).get('content')
+                if isinstance(text,str) and text:
+                    if first is None: first=round((time.monotonic()-started)*1000,2)
+                    count+=len(text)
+    if not complete or first is None: raise ValueError('Benchmark response incomplete')
+    return {'first_ms':first,'elapsed_ms':round((time.monotonic()-started)*1000,2),'characters':count,'tokens_per_second':metrics.get('predicted_per_second'),'generated_tokens':metrics.get('predicted_n'),'prompt_tokens_per_second':metrics.get('prompt_per_second')}
+
 OPS={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,ast.Div:operator.truediv,ast.Mod:operator.mod,ast.Pow:operator.pow,ast.UAdd:operator.pos,ast.USub:operator.neg}
 def calculate(s):
     if not isinstance(s,str) or not 1<=len(s.strip())<=100: raise ValueError('Ifoda juda uzun')
@@ -182,11 +214,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid(): return self.send_data(403,{'error':'Mahalliy manzil talab qilinadi'})
         path=self.path.split('?',1)[0]
-        assets={'/':('index.html','text/html'),'/static/style.css':('style.css','text/css'),'/static/app.js':('app.js','text/javascript')}
+        assets={'/':('index.html','text/html'),'/static/style.css':('style.css','text/css'),'/static/app.js':('app.js','text/javascript'),'/static/workspace.js':('workspace.js','text/javascript'),'/static/logo.svg':('logo.svg','image/svg+xml')}
         if path in assets:
             name,content_type=assets[path]
             return self.send_bytes(200,(STATIC/name).read_bytes(),content_type+'; charset=utf-8')
-        routes={'/api/health':lambda:{'ready':ready(),'version':VERSION,'cloud':features.cloud_config() is not None,'model':MODEL_NAME},'/api/history':lambda:{'messages':history()},'/api/notes':lambda:{'notes':notes()},'/api/stats':stats}
+        routes={'/api/health':lambda:{'ready':ready(),'version':VERSION,'cloud':features.cloud_config() is not None,'model':MODEL_NAME},'/api/history':lambda:{'messages':history()},'/api/notes':lambda:{'notes':notes()},'/api/stats':stats,'/api/models':model_inventory}
         if self.path in routes: return self.send_data(200,routes[self.path]())
         self.send_data(404,{'error':'Topilmadi'})
     def do_POST(self):
@@ -199,6 +231,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(d,dict): raise ValueError()
         except (ValueError,TypeError): return self.send_data(400,{'error':'Noto‘g‘ri so‘rov'})
         try:
+            if self.path=='/api/benchmark':
+                if not LOCK.acquire(False): return self.send_data(409,{'error':'AI band'})
+                try:
+                    if not ready(): return self.send_data(503,{'error':'AI server tayyor emas'})
+                    try: return self.send_data(200,benchmark())
+                    except (OSError,ValueError,KeyError,TypeError): return self.send_data(502,{'error':'Benchmark javobi olinmadi'})
+                finally: LOCK.release()
             if self.path=='/api/document': return self.send_data(200,features.extract_document(d.get('name'),d.get('data')))
             if self.path=='/api/search': return self.send_data(200,{'results':features.wiki_search(d.get('query'),d.get('language','uz'))})
             if self.path=='/api/chat':
@@ -281,7 +320,7 @@ def main():
                 if not model.is_file() or not shutil.which('llama-server'): raise SystemExit('Model yoki llama-server topilmadi')
                 (ROOT/'logs').mkdir(exist_ok=True)
                 with open(ROOT/'logs'/'llama.log','a') as f: proc=subprocess.Popen(['llama-server','-m',str(model),'--host','127.0.0.1','--port','8080','-c','2048','-t',str(args.threads),'-ngl','0','-np','1','--cache-ram','0','-tb',str(min(8,args.threads+2))],stdout=f,stderr=subprocess.STDOUT)
-        print('JARVIS v4.0: http://127.0.0.1:8090',flush=True); print('AI: '+AI,flush=True);print('Matnli rejim. AI tayyor bo‘lguncha kuting.',flush=True);server.serve_forever()
+        print('JARVIS v5.0: http://127.0.0.1:8090',flush=True); print('AI: '+AI,flush=True);print('Matnli rejim. AI tayyor bo‘lguncha kuting.',flush=True);server.serve_forever()
     except KeyboardInterrupt: pass
     finally:
         server.server_close()

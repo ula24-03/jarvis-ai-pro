@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0 — Professional Workspace
+
+- Refined text chat UI and SVG branding.
+- Added code editor, syntax preview and export, model inventory and isolated synthetic benchmark.
+- Added static project website with scripted demo and opt-in GitHub Pages workflow.
+- Added Linux Docker packaging and deployment guidance.
+- Preserved v4 document/search/cloud functionality, without changing model weights.
+- Expanded automated Python suite to 38 tests.
+
+
 ## 4.0.0 — Hybrid Workspace
 
 - Added document extraction and local excerpt analysis, coding mode, Wikipedia lookup and optional cloud streaming.

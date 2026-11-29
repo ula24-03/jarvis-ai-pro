@@ -22,3 +22,4 @@ jobs:
       - run: python -m compileall -q jarvis main.py
       - run: python -m unittest discover -v
       - run: node --check jarvis/static/app.js
+      - run: node --check jarvis/static/workspace.js && node --check site/demo.js

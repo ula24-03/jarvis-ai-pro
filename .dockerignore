@@ -1,0 +1,6 @@
+**
+!main.py
+!jarvis/
+!jarvis/**
+**/__pycache__
+**/*.pyc
