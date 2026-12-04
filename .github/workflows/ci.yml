@@ -23,3 +23,4 @@ jobs:
       - run: python -m unittest discover -v
       - run: node --check jarvis/static/app.js
       - run: node --check jarvis/static/workspace.js && node --check site/demo.js
+      - run: node --check jarvis/static/review.mjs && node --test tests/excerpt.test.mjs

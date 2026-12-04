@@ -87,3 +87,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. For security i
 ## License
 
 Project source: MIT. Third-party software and models retain their own licenses. JARVIS AI PRO is an independent community project, not affiliated with Marvel, Qwen or OpenAI.
+
+## Review a selected passage
+
+Select text in the code editor or document lab before choosing a review action. The chat draft contains up to 850 code characters or 1,800 document characters from the selection. An empty selection starts at the beginning. Review and send the prepared prompt in the chat tab. Run `sh scripts/check.sh` to exercise the Python service and excerpt handling.

@@ -49,3 +49,5 @@ Kod bo‘limida kod yozish, rangli sintaksisni ko‘rish, nusxalash va faylga sa
 Modellar bo‘limi models/ ichidagi GGUF fayllarning nomi va hajmini ko‘rsatadi. Model startup vaqtida tanlanadi. Benchmark bo‘limi shaxsiy suhbatlardan foydalanmasdan 64 tokengacha test o‘tkazadi. Birinchi matn va umumiy vaqt o‘lchanadi, token/s faqat AI serveri berganida ko‘rsatiladi.
 
 GitHub Pages — statik loyiha sayti, haqiqiy AI emas. Docker Linux uchun ixtiyoriy. [Joylash qo‘llanmasi](deployment.md).
+
+Kod yoki hujjat tahlilida kerakli parchani belgilashingiz mumkin. Tayyorlangan xabarni suhbat oynasida ko‘rib, **Yuborish** tugmasini bosing.

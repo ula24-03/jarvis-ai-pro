@@ -214,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid(): return self.send_data(403,{'error':'Mahalliy manzil talab qilinadi'})
         path=self.path.split('?',1)[0]
-        assets={'/':('index.html','text/html'),'/static/style.css':('style.css','text/css'),'/static/app.js':('app.js','text/javascript'),'/static/workspace.js':('workspace.js','text/javascript'),'/static/logo.svg':('logo.svg','image/svg+xml')}
+        assets={'/':('index.html','text/html'),'/static/style.css':('style.css','text/css'),'/static/app.js':('app.js','text/javascript'),'/static/workspace.js':('workspace.js','text/javascript'),'/static/excerpt.mjs':('excerpt.mjs','text/javascript'),'/static/review.mjs':('review.mjs','text/javascript'),'/static/logo.svg':('logo.svg','image/svg+xml')}
         if path in assets:
             name,content_type=assets[path]
             return self.send_bytes(200,(STATIC/name).read_bytes(),content_type+'; charset=utf-8')
